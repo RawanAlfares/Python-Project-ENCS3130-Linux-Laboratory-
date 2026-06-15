@@ -1,71 +1,73 @@
 import re
-
-NumOfLines=0
-MaximumBudget = 120 
-jobIDs=[]
-mainJobs=[]
-Costs=0
-with open("jobs.txt","r") as file:
-    for row in file:
-            line=row.strip()
-            if isBlankOrComment(line):
-                    continue
-            if not isEight(line):
-                print(f"Line {NumOfLines}: Expected 8 fields, found {len(parts)}")
-                continue    
-            parts=line.split()
-            job_id, deadline, profit, duration,penalty, depends_on, category, cost = parts
-            isNumeric(deadline, profit, duration, penalty, cost)
-            if not isNumeric(deadline, profit, duration, penalty, cost):
-                print(f"Line {NumOfLines}: Numeric fields must be non-negative integers")
-                continue
-            jobIDs.append(job_id)
-            if isDuplicate(job_id, jobIDs):
-                print(f"Line {NumOfLines}: Duplicate job ID '{job_id}' found")
-                continue
-            if isDurationExceedsDeadline(deadline, duration):
-                print(f"Line {NumOfLines}: Duration {duration} exceeds deadline {deadline}")
-                continue
-            Costs+=cost
-            if Costs>MaximumBudget:
-                print("Total cost exceeds maximum budget")
-                break
-
-#method check if the line is blank or comment
+#method returns Truee if the line should be skipped (blank or comment)
 def isBlankOrComment(line):
-        return line=="" or line.startswith("#")
+    return line == "" or line.startswith("#")
 
-#method check if the line has 8 fields
-def isEight(line):
-        parts=line.split()
-        if len(parts)!=8:
+#method returns True if all numeric fields are non-negative integers
+def isNumeric(deadline, profit, duration, penalty, cost):
+    fields = [deadline, profit, duration, penalty, cost]
+    for f in fields:
+        if not f.isdigit():      
             return False
     return True
 
-#method check if the numeric fields are non-negative integers    
-def isNumeric(deadline, profit, duration, penalty, cost):
-        if deadline.isdigit() and profit.isdigit() and duration.isdigit() and penalty.isdigit() and cost.isdigit():
-            if int(deadline) >= 0 and int(profit) >= 0 and int(duration) >= 0 and int(penalty) >= 0 and int(cost) >= 0:
-                return True
-    return False
+#method returns True if the job_id has already been seen
+def isDuplicate(job_id, seen_ids):
+    return job_id in seen_ids   
 
-#method reject duplicate job ID's
-def isDuplicate(job_id, job_ids):
-    if len(jobIDs)==len(set(jobIDs)):
-        return False
-    return True
+# method returns True if duration > deadline 
 
-#method check if the duration exceeds their deadline
 def isDurationExceedsDeadline(deadline, duration):
-    if duration>deadline:
-        return True
-    return False
+    return int(duration) > int(deadline)
 
-# method check if the category is valid 
-# course instructor didnt specify the valid categories,
-# so I assumed that the category can only contain letters, numbers, underscores, and hyphens.
+#method returns True if category only contains letters, digits, _ or - 
+#instructor didn't specify whats the validation would be , so i made assumption
 def isValidCategory(category):
-    _VALID_CATEGORY = re.compile(r"^[A-Za-z0-9_\-]+$")
-    if _VALID_CATEGORY.match(category):
-        return True
-    return False
+    pattern = re.compile(r"^[A-Za-z0-9_\-]+$")
+    return bool(pattern.match(category))
+def isDependency()
+
+
+MaximumBudget = 120
+seen_ids = set() 
+mainJobs = []
+totalCost = 0
+
+with open("jobs.txt", "r") as file:
+    for NumOfLines, row in enumerate(file, start=1):   
+        line = row.strip()
+
+        if isBlankOrComment(line):
+            continue
+
+        parts = line.split()  
+
+        if len(parts) != 8:
+            print(f"Line {NumOfLines}: Expected 8 fields, found {len(parts)}")
+            continue
+
+        job_id, deadline, profit, duration, penalty, depends_on, category, cost = parts
+
+        if not isNumeric(deadline, profit, duration, penalty, cost):
+            print(f"Line {NumOfLines}: Numeric fields must be non-negative integers")
+            continue
+
+        if isDuplicate(job_id, seen_ids):              
+            print(f"Line {NumOfLines}: Duplicate job ID '{job_id}' found")
+            continue
+        seen_ids.add(job_id)                           
+        if isDurationExceedsDeadline(deadline, duration):
+            print(f"Line {NumOfLines}: Duration {duration} exceeds deadline {deadline}")
+            continue
+
+        if not isValidCategory(category):             
+            print(f"Line {NumOfLines}: Invalid category '{category}'")
+            continue
+
+        cost_int = int(cost)                       
+        if totalCost + cost_int > MaximumBudget:      
+            print(f"Line {NumOfLines}: Adding job '{job_id}' would exceed budget")
+            continue
+        totalCost += cost_int
+
+        mainJobs.append(parts)
